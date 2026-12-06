@@ -1,0 +1,8 @@
+# Patch report {{ now().strftime('%Y-%m-%d %H:%M') }}
+
+| Host | OS | Packages updated | Rebooted | Kernel after | Checks |
+|------|----|-----------------:|:--------:|--------------|--------|
+{% for h in ansible_play_hosts_all | sort %}
+{% set v = hostvars[h] %}
+| {{ h }} | {{ v.ansible_distribution | default('?') }} {{ v.ansible_distribution_version | default('') }} | {{ v.patch_changed_count | default('n/a') }} | {{ 'yes' if v.patch_rebooted | default(false) else 'no' }} | {{ v.patch_kernel_after | default('n/a') }} | {{ 'pass' if v.patch_checks_ok | default(false) else 'FAIL / not reached' }} |
+{% endfor %}

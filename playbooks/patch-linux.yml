@@ -1,0 +1,43 @@
+---
+# Rolling OS patching for RHEL-family and Debian-family servers.
+#   ansible-playbook playbooks/patch-linux.yml --limit site_north
+#   ansible-playbook playbooks/patch-linux.yml -e patch_security_only=true --check
+- name: Patch Linux servers in rolling batches
+  hosts: linux_servers
+  become: true
+  serial: "{{ patch_batch }}"
+  max_fail_percentage: "{{ patch_max_fail_percentage }}"
+  order: sorted
+
+  pre_tasks:
+    - name: Refuse to run outside the maintenance window
+      ansible.builtin.assert:
+        that: >-
+          patch_ignore_window | bool
+          or (patch_window_start <= patch_window_end
+              and patch_window_start <= now().strftime('%H:%M') < patch_window_end)
+          or (patch_window_start > patch_window_end
+              and (now().strftime('%H:%M') >= patch_window_start
+                   or now().strftime('%H:%M') < patch_window_end))
+        fail_msg: >-
+          {{ now().strftime('%H:%M') }} is outside the window
+          {{ patch_window_start }}-{{ patch_window_end }}.
+          Pass -e patch_ignore_window=true for an approved emergency change.
+      run_once: true
+      delegate_to: localhost
+      become: false
+
+  roles:
+    - role: patch
+
+- name: Write the patch report
+  hosts: linux_servers
+  gather_facts: false
+  tasks:
+    - name: Build report on the control node
+      ansible.builtin.template:
+        src: ../templates/report.md.j2
+        dest: "{{ patch_report_dir }}/patch-{{ now().strftime('%Y%m%d-%H%M') }}.md"
+        mode: "0644"
+      run_once: true
+      delegate_to: localhost

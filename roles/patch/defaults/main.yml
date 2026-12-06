@@ -1,0 +1,7 @@
+---
+patch_security_only: false
+patch_exclude: []            # e.g. ['kernel*'] to hold the kernel back
+patch_reboot_timeout: 900
+patch_post_reboot_delay: 30
+patch_drain_command: ""      # optional: command that takes the host out of a load balancer
+patch_undrain_command: ""

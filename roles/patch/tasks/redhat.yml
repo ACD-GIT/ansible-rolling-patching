@@ -1,0 +1,25 @@
+---
+- name: Apply updates (dnf)
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+    security: "{{ patch_security_only | bool }}"
+    exclude: "{{ patch_exclude }}"
+    update_only: true
+  register: patch_dnf
+
+- name: Ensure dnf-utils is present for needs-restarting
+  ansible.builtin.dnf:
+    name: dnf-utils
+    state: present
+
+- name: Ask whether a reboot is needed
+  ansible.builtin.command: needs-restarting -r
+  register: patch_needs_restarting
+  changed_when: false
+  failed_when: patch_needs_restarting.rc not in [0, 1]
+
+- name: Set patch facts (RHEL)
+  ansible.builtin.set_fact:
+    patch_reboot_needed: "{{ patch_needs_restarting.rc == 1 }}"
+    patch_changed_count: "{{ patch_dnf.results | default([]) | length }}"

@@ -1,0 +1,21 @@
+---
+# Back up running configs from Cisco IOS switches before a change window.
+#   ansible-playbook playbooks/backup-network-configs.yml --ask-vault-pass
+- name: Back up switch configurations
+  hosts: network_switches
+  gather_facts: false
+  tasks:
+    - name: Save running-config to backups/<host>/
+      cisco.ios.ios_config:
+        backup: true
+        backup_options:
+          dir_path: "{{ playbook_dir }}/../backups/{{ inventory_hostname }}"
+          filename: "{{ inventory_hostname }}-{{ now().strftime('%Y%m%d-%H%M') }}.cfg"
+
+    - name: Record IOS version
+      cisco.ios.ios_facts:
+        gather_subset: [min]
+
+    - name: Show result
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: IOS {{ ansible_net_version }} backed up"

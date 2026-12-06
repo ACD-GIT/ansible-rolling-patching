@@ -1,0 +1,27 @@
+---
+- name: Required services are running
+  ansible.builtin.service_facts:
+
+- name: Assert services
+  ansible.builtin.assert:
+    that: >-
+      ansible_facts.services[item ~ '.service'] is defined and
+      ansible_facts.services[item ~ '.service'].state == 'running'
+    fail_msg: "{{ item }} is not running after patching"
+  loop: "{{ patch_required_services }}"
+
+- name: Required ports answer
+  ansible.builtin.wait_for:
+    port: "{{ item }}"
+    host: 127.0.0.1
+    timeout: 60
+  loop: "{{ patch_required_ports }}"
+
+- name: Record kernel after patching
+  ansible.builtin.command: uname -r
+  register: patch_kernel_after_cmd
+  changed_when: false
+
+- name: Store kernel version
+  ansible.builtin.set_fact:
+    patch_kernel_after: "{{ patch_kernel_after_cmd.stdout }}"

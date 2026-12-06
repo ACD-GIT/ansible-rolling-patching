@@ -1,0 +1,5 @@
+inventory/hosts.yml
+reports/
+backups/
+*.retry
+.vault_pass*

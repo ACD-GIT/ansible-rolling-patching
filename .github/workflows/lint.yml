@@ -1,0 +1,14 @@
+name: lint
+on: [push, pull_request]
+jobs:
+  ansible:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install ansible-core ansible-lint
+      - run: ansible-galaxy collection install -r requirements.yml
+      - run: cp inventory/hosts.example.yml inventory/hosts.yml
+      - run: ansible-playbook --syntax-check playbooks/*.yml
+      - run: ansible-lint playbooks/ roles/

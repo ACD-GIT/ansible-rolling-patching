@@ -1,0 +1,20 @@
+---
+- name: Apply updates (apt)
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: dist
+    autoremove: true
+    cache_valid_time: 3600
+  register: patch_apt
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+
+- name: Check for reboot-required flag
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: patch_reboot_flag
+
+- name: Set patch facts (Debian)
+  ansible.builtin.set_fact:
+    patch_reboot_needed: "{{ patch_reboot_flag.stat.exists }}"
+    patch_changed_count: "{{ (patch_apt.stdout | default('') | regex_findall('^Inst ', multiline=True)) | length }}"

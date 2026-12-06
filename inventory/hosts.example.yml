@@ -1,0 +1,24 @@
+---
+# Copy to inventory/hosts.yml (git-ignored) and fill in real hosts.
+# Hosts are grouped by site so a whole site is never patched at once.
+all:
+  children:
+    linux_servers:
+      children:
+        site_north:
+          hosts:
+            app-n01.example.internal:
+            app-n02.example.internal:
+        site_south:
+          hosts:
+            app-s01.example.internal:
+            app-s02.example.internal:
+    network_switches:
+      vars:
+        ansible_connection: ansible.netcommon.network_cli
+        ansible_network_os: cisco.ios.ios
+        ansible_user: "{{ vault_network_user }}"
+        ansible_password: "{{ vault_network_password }}"
+      hosts:
+        sw-n01.example.internal:
+        sw-s01.example.internal:

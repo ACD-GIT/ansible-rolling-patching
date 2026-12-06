@@ -1,0 +1,50 @@
+---
+- name: Check free space on /
+  ansible.builtin.assert:
+    that: >-
+      (ansible_mounts | selectattr('mount', 'equalto', '/') | first).size_available
+      > patch_min_free_mb * 1024 * 1024
+    fail_msg: "Less than {{ patch_min_free_mb }} MB free on / - skipping this host."
+
+- name: Record running kernel
+  ansible.builtin.command: uname -r
+  register: patch_kernel_before_cmd
+  changed_when: false
+
+- name: Drain host
+  ansible.builtin.command: "{{ patch_drain_command }}"
+  when: patch_drain_command | length > 0
+  changed_when: true
+  delegate_to: localhost
+  become: false
+
+- name: Patch RHEL family
+  ansible.builtin.include_tasks: redhat.yml
+  when: ansible_os_family == 'RedHat'
+
+- name: Patch Debian family
+  ansible.builtin.include_tasks: debian.yml
+  when: ansible_os_family == 'Debian'
+
+- name: Reboot when required
+  ansible.builtin.reboot:
+    reboot_timeout: "{{ patch_reboot_timeout }}"
+    post_reboot_delay: "{{ patch_post_reboot_delay }}"
+    msg: "Rebooting for patches (Ansible)"
+  when: patch_reboot_needed | default(false) | bool
+  register: patch_reboot_result
+
+- name: Post-patch checks
+  ansible.builtin.include_tasks: verify.yml
+
+- name: Undrain host
+  ansible.builtin.command: "{{ patch_undrain_command }}"
+  when: patch_undrain_command | length > 0
+  changed_when: true
+  delegate_to: localhost
+  become: false
+
+- name: Save results for the report
+  ansible.builtin.set_fact:
+    patch_rebooted: "{{ patch_reboot_result.rebooted | default(false) }}"
+    patch_checks_ok: true
