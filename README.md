@@ -41,7 +41,7 @@ playbooks/patch-linux.yml             rolling patch play + report
 playbooks/backup-network-configs.yml  Cisco IOS config backups
 roles/patch/                          pre-checks, dnf/apt, reboot, verification
 inventory/group_vars/all.yml          window, batch size, checks
-templates/report.md.j2                per-run report
+playbooks/templates/report.md.j2      per-run report
 ```
 
 CI runs `ansible-playbook --syntax-check` and `ansible-lint` on every push.

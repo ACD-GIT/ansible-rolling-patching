@@ -27,7 +27,7 @@
           {{ now().strftime('%H:%M') }} is outside the window
           {{ patch_window_start }}-{{ patch_window_end }}.
           Pass -e patch_ignore_window=true for an approved emergency change.
-      run_once: true
+      run_once: true  # noqa: run-once[task] (plays use the linear strategy)
       delegate_to: localhost
       become: false
 
@@ -40,8 +40,8 @@
   tasks:
     - name: Build report on the control node
       ansible.builtin.template:
-        src: ../templates/report.md.j2
+        src: report.md.j2
         dest: "{{ patch_report_dir }}/patch-{{ now().strftime('%Y%m%d-%H%M') }}.md"
         mode: "0644"
-      run_once: true
+      run_once: true  # noqa: run-once[task]
       delegate_to: localhost
