@@ -32,7 +32,7 @@ ansible-playbook playbooks/patch-linux.yml -e patch_security_only=true -e '{"pat
 ansible-playbook playbooks/backup-network-configs.yml --ask-vault-pass
 ```
 
-Override `patch_required_services` and `patch_required_ports` per group in `group_vars/` so web servers check `nginx` on 443, database servers check `postgresql` on 5432, and so on.
+Override `patch_required_services` and `patch_required_ports` per group in `inventory/group_vars/` so web servers check `nginx` on 443, database servers check `postgresql` on 5432, and so on.
 
 ## Layout
 
@@ -40,7 +40,7 @@ Override `patch_required_services` and `patch_required_ports` per group in `grou
 playbooks/patch-linux.yml             rolling patch play + report
 playbooks/backup-network-configs.yml  Cisco IOS config backups
 roles/patch/                          pre-checks, dnf/apt, reboot, verification
-group_vars/all.yml                    window, batch size, checks
+inventory/group_vars/all.yml          window, batch size, checks
 templates/report.md.j2                per-run report
 ```
 
