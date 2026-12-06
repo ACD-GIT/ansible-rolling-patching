@@ -27,7 +27,7 @@
           {{ now().strftime('%H:%M') }} is outside the window
           {{ patch_window_start }}-{{ patch_window_end }}.
           Pass -e patch_ignore_window=true for an approved emergency change.
-      run_once: true  # noqa: run-once[task] (plays use the linear strategy)
+      run_once: true  # noqa: run-once[task]
       delegate_to: localhost
       become: false
 
