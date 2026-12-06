@@ -5,6 +5,10 @@
 - name: Patch Linux servers in rolling batches
   hosts: linux_servers
   become: true
+  # Play keywords can't read inventory vars; override with -e patch_batch=10%
+  vars:
+    patch_batch: "20%"
+    patch_max_fail_percentage: 10
   serial: "{{ patch_batch }}"
   max_fail_percentage: "{{ patch_max_fail_percentage }}"
   order: sorted

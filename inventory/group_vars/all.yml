@@ -5,10 +5,6 @@ patch_window_start: "01:00"
 patch_window_end: "05:00"
 patch_ignore_window: false
 
-# Rolling behaviour
-patch_batch: "20%"
-patch_max_fail_percentage: 10
-
 # Services that must be running after a reboot (per host or group override)
 patch_required_services: [sshd]
 # TCP ports that must answer after a reboot
